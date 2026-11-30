@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Мой заработок</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1220;--card:#151f31;--card2:#1d2a40;--text:#f4f7fb;--muted:#a9b5c8;--accent:#65d6a5;--line:#2c3b53;--warn:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b2d,#0b1220 45%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 14px calc(88px + env(safe-area-inset-bottom))}
+header{padding:18px 4px 12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:23px;margin:0} .sub{color:var(--muted);font-size:12px;margin-top:3px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111b2b;border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:none;color:var(--muted);border:0;padding:8px 2px;font-size:12px}nav button.active{color:var(--accent);font-weight:700}
+main{max-width:680px;margin:auto}.screen{display:none}.screen.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 8px 24px #0002}
+.eyebrow{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.money{font-size:34px;font-weight:800;letter-spacing:-1px;margin:4px 0}.green{color:var(--accent)}.red{color:#ff626b}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+input,select{width:100%;background:#0d1727;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;min-height:46px}
+input[type=number]{font-variant-numeric:tabular-nums}
+button.primary{width:100%;border:0;border-radius:12px;background:var(--accent);color:#082016;font-weight:800;padding:14px;font-size:16px;margin-top:14px}
+button.secondary{border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);padding:10px 12px}
+.workgroup{margin:18px 0 4px;padding:9px 11px;background:#20344a;border-left:3px solid var(--accent);border-radius:8px;color:#dcecff;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.job{padding:12px 0;border-bottom:1px solid var(--line)}.job:last-child{border:0}.jobname{font-size:14px;line-height:1.3}.jobmeta{font-size:11px;color:var(--muted);margin-top:4px}.qty{max-width:90px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--card2);padding:12px;border-radius:13px}.stat b{display:block;font-size:19px;margin-top:3px}
+.pill{display:inline-block;background:#253750;color:#c9d8e9;padding:5px 9px;border-radius:99px;font-size:11px}
+.record{border-bottom:1px solid var(--line);padding:12px 0}.record:last-child{border:0}.record strong{display:block}.muted{color:var(--muted);font-size:12px}
+.notice{color:var(--warn);font-size:12px;line-height:1.4}.sectiontitle{font-weight:700;margin:18px 0 4px}
+.hidden{display:none!important}.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between}.toolbar select{max-width:150px}
+.smallbtn{font-size:12px;padding:7px 9px}.jobtools{display:flex;gap:5px;align-items:center}.iconbtn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:9px;min-width:36px;min-height:36px;padding:5px}.iconbtn.fav{color:#ffd166;border-color:#8b6b28}.jobrow{display:flex;gap:9px;align-items:center}.jobrow .jobinfo{flex:1;min-width:0}.jobrow .qty{flex:0 0 76px}.job.hiddenjob{display:none}.jobfilter{display:grid;grid-template-columns:1fr 130px;gap:8px;margin:10px 0}.jobfilter input,.jobfilter select{min-width:0}
+@media(min-width:600px){body{padding-left:24px;padding-right:24px}.money{font-size:40px}}
+</style>
+</head>
+<body>
+<header><div><h1>Мой заработок</h1><div class="sub">Личный расчёт по нормативам из твоих Excel-файлов</div></div><span class="pill">офлайн</span></header>
+<main>
+<section id="home" class="screen active">
+ <div class="card">
+  <div class="eyebrow">Доход за выбранный период</div><div class="money green" id="homeMoney">0 ₽</div>
+  <div class="muted" id="homeRange">За текущий месяц</div>
+  <div class="grid" style="margin-top:14px">
+   <div class="stat"><span class="muted">Убыток / недоработка</span><b id="homeLoss">0 ₽</b></div>
+   <div class="stat"><span class="muted">Итог (доход − убыток)</span><b id="homeNet">0 ₽</b></div>
+   <div class="stat"><span class="muted">Переработка</span><b id="homeHours">0 ч</b></div>
+   <div class="stat"><span class="muted">Рабочих дней</span><b id="homeDays">0</b></div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="toolbar"><b>Период</b><select id="quickPeriod"><option value="day">Сегодня</option><option value="week">Текущая неделя</option><option value="month" selected>Текущий месяц</option><option value="all">Всё время</option></select></div>
+  <div class="row"><div><label>С</label><input id="fromDate" type="date"></div><div><label>По</label><input id="toDate" type="date"></div></div>
+  <button class="secondary" style="width:100%;margin-top:10px" id="applyRange">Показать период</button>
+ </div>
+ <div class="card"><div class="eyebrow">Быстро</div><button class="primary" onclick="showScreen('entry')">＋ Внести выполненные работы</button></div>
+ <div class="card"><div class="eyebrow">Как считается</div><div class="muted" style="line-height:1.5">Трудозатраты по каждой операции × количество. Затем учитываются дополнительные работы, сменный норматив и переработка. Премия = переработка × часовая ставка.</div></div>
+</section>
+<section id="entry" class="screen">
+ <div class="card">
+  <h2 style="margin:0 0 4px">Внести работы</h2><div class="muted">Укажи дату и количество. Ноль можно не заполнять.</div>
+  <label>Дата</label><input id="entryDate" type="date">
+  <div class="row"><div><label>Норматив</label><select id="normType"><option value="urban">Городской</option><option value="rural">Сельский</option></select></div><div><label>Часов в смену</label><input id="shiftHours" type="number" min="0" step=".25" value="8"></div></div>
+  <div class="sectiontitle">Работы по физическим лицам и производственному участку</div><div class="muted">Отмечай ⭐ нужные операции. Избранные можно переставлять стрелками, чтобы они были под рукой.</div><div class="jobfilter"><input id="jobSearch" type="search" placeholder="Поиск работы…"><select id="jobView"><option value="all">Все работы</option><option value="favorites">Избранные</option></select></div><div id="jobsList"></div>
+  <div class="sectiontitle">Дополнительные работы в пределах 8 часов</div><div class="muted">По исходной таблице суммарно учитываются максимум 8 условных единиц.</div><div id="limitedList"></div>
+  <label>Статус дня</label><select id="dayStatus"><option value="work">Рабочий день</option><option value="vacation">Отпуск</option><option value="sick">Больничный</option><option value="off">Выходной</option></select>
+  <label>Примечание (необязательно)</label><input id="note" type="text" placeholder="Например, объект или комментарий">
+  <div class="card" style="background:#0e1929;margin:14px 0 0"><div class="eyebrow">Предварительный расчёт заработка</div><div class="money green" id="previewMoney">0 ₽</div><div class="muted" id="previewDetails">0,00 ч трудозатрат · 0,00 ч переработки</div><div style="margin-top:10px">Доход за переработку: <b id="previewGross">0 ₽</b></div><div>Убыток из-за недоработки: <b id="previewLoss">0 ₽</b></div><div>Итог за день: <b id="previewNet">0 ₽</b></div></div>
+  <button class="primary" id="saveDay">Сохранить день</button>
+ </div>
+</section>
+<section id="history" class="screen">
+ <div class="card"><div class="toolbar"><h2 style="margin:0">История</h2><button class="secondary smallbtn" id="exportCsv">Экспорт CSV</button></div><div class="muted">Сохранённые дни и расчёты на этом устройстве.</div><div id="historyList" style="margin-top:8px"></div></div>
+</section>
+<section id="settings" class="screen">
+ <div class="card">
+  <h2 style="margin:0">Настройки расчёта</h2>
+  <label>Оклад из Excel, ₽</label><input id="salary" type="number" min="0" step="1">
+  <label>Среднее количество часов в месяц</label><input id="monthlyHours" type="number" min="1" step=".01">
+  <label>Множитель часовой ставки</label><input id="multiplier" type="number" min="0" step=".01">
+  <label>Нормальная продолжительность смены, ч</label><input id="defaultShift" type="number" min="1" step=".25">
+  <div class="card" style="background:#0e1929"><div class="eyebrow">Расчётная часовая ставка</div><div class="money green" id="rateDisplay">0 ₽/ч</div><div class="muted">Оклад ÷ месячные часы × множитель</div></div>
+  <button class="primary" id="saveSettings">Сохранить настройки</button>
+  <p class="notice">В исходной книге для сотрудника указаны оклад 28 060 ₽, смена 8 часов и формула часовой ставки: оклад ÷ 164,33 × 1,35. Значение 164,33 сохраняется для 2025–2027 годов по твоему указанию.</p>
+ </div>
+ <div class="card"><b>Резервная копия</b><p class="muted">Экспортируй историю в CSV, чтобы сохранить её отдельно. Данные также хранятся в памяти браузера этого телефона.</p><button class="secondary" id="backupJson">Скачать резервную копию JSON</button></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-screen="home">⌂<br>Главная</button>
+ <button data-screen="entry">＋<br>Внести</button>
+ <button data-screen="history">▤<br>История</button>
+ <button data-screen="settings">⚙<br>Настройки</button>
+</nav>
+<script>
+const DATA={"ops":[{"code":"ФЛ.01","name":"Экспресс проверка ПУ","urban":0.242424242424242,"rural":0.454545454545455,"group":"Физические лица"},{"code":"ФЛ.02","name":"Проверка (допуск) ПУ электроэнергии (ИЖФ)","urban":0.886917960088692,"rural":0.909090909090909,"group":"Физические лица"},{"code":"ФЛ.03","name":"Проверка (допуск, ограничение по заявке) ПУ электроэнергии (МКД)","urban":0.71301247771836,"rural":0.808080808080808,"group":"Физические лица"},{"code":"ФЛ.04","name":"Снятие контрольных показаний (ИЖФ)","urban":0.404040404040404,"rural":0.454545454545455,"group":"Физические лица"},{"code":"ФЛ.05.01","name":"Снятие контрольных показаний (МКД)","urban":0.181818181818182,"rural":0.290909090909091,"group":"Физические лица"},{"code":"ФЛ.05.02","name":"Снятие контрольных показаний (МКД) второй и более ПУ в помещении","urban":0.0833333333333333,"rural":0.133333333333333,"group":"Физические лица"},{"code":"ФЛ.06","name":"Обследование \"проблеммных\" потребителей","urban":1.48423005565863,"rural":1.61616161616162,"group":"Физические лица"},{"code":"ФЛ.07","name":"Проверка перед отключением ИЖД","urban":0.519480519480519,"rural":0.606060606060606,"group":"Физические лица"},{"code":"ФЛ.08","name":"Проверка самовольного подключения (в случае отсутствия подключения)","urban":0.484848484848485,"rural":0.559440559440559,"group":"Физические лица"},{"code":"ФЛ.09","name":"Оформление акта о несанкционированном вмешательстве, о подключении до учета","urban":1.2987012987013,"rural":1.45454545454545,"group":"Физические лица"},{"code":"ФЛ.10","name":"Оформление бездоговорного потребления","urban":1.5311004784689,"rural":1.61616161616162,"group":"Физические лица"},{"code":"ФЛ.11","name":"Ограничение ЭЭ за дебиторскую задолженность (бригада)","urban":1.21212121212121,"rural":1.21212121212121,"group":"Физические лица"},{"code":"ФЛ.12","name":"Возобновление ЭЭ","urban":0.742115027829314,"rural":0.909090909090909,"group":"Физические лица"},{"code":"ФЛ.13","name":"Проверка (допуск) ПУ ТЭ, ИЖФ","urban":0.876232201533406,"rural":0.876232201533406,"group":"Физические лица"},{"code":"ФЛ.14","name":"Проверка (допуск) ПУ ТЭ, МКД","urban":0.363636363636364,"rural":0.363636363636364,"group":"Физические лица"},{"code":"ФЛ.15","name":"Снятие контрольных показаний ПУ ТЭ","urban":0.242424242424242,"rural":0.242424242424242,"group":"Физические лица"},{"code":"ФЛ.20","name":"Устранение сбоев АСКУЭ ИПУ ФЛ","urban":0.982800982800983,"rural":1.21212121212121,"group":"Физические лица"},{"code":"ПУ.01","name":"Предмонтажное обследование точек учета","urban":1.14285714285714,"rural":1.48148148148148,"group":"Производственный участок"},{"code":"ПУ.02.01","name":"Замена/ установка 1ф ПУ, установлен в квартире или закрытом тамбуре","urban":1.33,"rural":1.6,"group":"Производственный участок"},{"code":"ПУ.02.02","name":"Замена/ установка 1ф ПУ, установлен в щите на     лестничной площадке","urban":1.14285714285714,"rural":1.33,"group":"Производственный участок"},{"code":"ПУ.02.03","name":"Замена/ установка 1ф ПУ, работы в \"запакованных\" МКД по заявке от УК","urban":0.89,"rural":0.89,"group":"Производственный участок"},{"code":"ПУ.03.01","name":"Замена/ установка 3ф ПУ, физические лица","urban":2,"rural":2.22,"group":"Производственный участок"},{"code":"ПУ.04","name":"Замена/ монтаж 3ф ПУ трансформаторного включения с заменой (установкой) ТТ","urban":3.64298724954463,"rural":4.44444444444445,"group":"Производственный участок"},{"code":"ПУ.05","name":"Замена/ монтаж ТТ (без замены/ установки ПУ)","urban":0.740740740740741,"rural":0.987654320987654,"group":"Производственный участок"},{"code":"ПУ.06","name":"Выверка схемы МКД (определение Потребителей подключенных до и после ОДПУ)","urban":1.11111111111111,"rural":1.26984126984127,"group":"Производственный участок"},{"code":"ПУ.07.01","name":"Монтаж шкафа учета для установки приборов учета","urban":2.22222222222222,"rural":2.22222222222222,"group":"Производственный участок"},{"code":"ПУ.07.02","name":"Монтаж шкафа учета для установки приборов учета, второй и более шкаф учета в строении","urban":1.79222222222222,"rural":1.79222222222222,"group":"Производственный участок"},{"code":"ПУ.08","name":"Установка модема с антенной в щиток с подключением одного ПУ","urban":1.23,"rural":1.6,"group":"Производственный участок"},{"code":"ПУ.09","name":"Установка модема с антенной в щиток с подключением двух ПУ","urban":1.78,"rural":2.15,"group":"Производственный участок"}],"limited":[{"name":"Отпуск","units":0.0,"short":"Отпуск"},{"name":"Выходной","units":0.0,"short":"Выходной"},{"name":"Больничный","units":0.0,"short":"Больничный"}],"full":[],"settings":{"monthlyHours":164.33,"salary":28060,"shiftHours":8,"premiumMultiplier":1.35}};
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n);
+const rub=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n||0);
+const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>dateKey(new Date());
+let settings=JSON.parse(localStorage.getItem('mz_settings')||'null')||DATA.settings;
+// Обновляем прежнее значение оклада в уже установленном приложении.
+if(settings.salary===26720){settings.salary=28060;localStorage.setItem('mz_settings',JSON.stringify(settings));}
+let records=JSON.parse(localStorage.getItem('mz_records')||'[]');
+let activeRange={from:dateKey(new Date(new Date().getFullYear(),new Date().getMonth(),1)),to:today()};
+function rate(){return settings.salary/settings.monthlyHours*settings.premiumMultiplier}
+function showScreen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));if(id==='history')renderHistory();if(id==='home')renderHome();}
+window.showScreen=showScreen;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
+let favorites=JSON.parse(localStorage.getItem('mz_favorites')||'[]');
+let jobOrder=JSON.parse(localStorage.getItem('mz_job_order')||'[]');
+let jobQty={};
+function persistJobPrefs(){localStorage.setItem('mz_favorites',JSON.stringify(favorites));localStorage.setItem('mz_job_order',JSON.stringify(jobOrder));}
+function captureJobQty(){DATA.ops.forEach((op,i)=>{const el=$('op'+i);if(el)jobQty[op.code]=el.value;});}
+function orderedOps(){
+ const index=new Map(jobOrder.map((code,i)=>[code,i]));
+ return [...DATA.ops].sort((a,b)=>{
+  const af=favorites.includes(a.code),bf=favorites.includes(b.code);
+  if(af!==bf)return af?-1:1;
+  if(af&&bf)return (index.get(a.code)??9999)-(index.get(b.code)??9999);
+  return DATA.ops.indexOf(a)-DATA.ops.indexOf(b);
+ });
+}
+function renderJobs(){
+ captureJobQty();
+ const query=($('jobSearch')?.value||'').trim().toLocaleLowerCase('ru');
+ const view=$('jobView')?.value||'all';
+ const list=orderedOps().filter(op=>(view!=='favorites'||favorites.includes(op.code))&&(!query||(op.code+' '+op.name).toLocaleLowerCase('ru').includes(query)));
+ let previousGroup='';
+ $('jobsList').innerHTML=list.length?list.map(op=>{
+  const i=DATA.ops.indexOf(op),heading=op.group!==previousGroup?`<div class="workgroup">${op.group}</div>`:'';previousGroup=op.group;
+  const fav=favorites.includes(op.code),isFav= fav?'fav':'';
+  return `${heading}<div class="job"><div class="jobrow"><div class="jobinfo"><div class="jobname">${op.name.replaceAll('<','&lt;')}</div><div class="jobmeta">${op.code} · город ${fmt(op.urban)} ч / сельский ${fmt(op.rural)} ч</div></div><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="0" id="op${i}" value="${(jobQty[op.code]||'').replaceAll('"','&quot;')}"><div class="jobtools"><button type="button" class="iconbtn ${isFav}" data-fav="${op.code}" aria-label="${fav?'Убрать из':'Добавить в'} избранное">${fav?'★':'☆'}</button>${fav?`<button type="button" class="iconbtn" data-move="up" data-code="${op.code}" aria-label="Выше">↑</button><button type="button" class="iconbtn" data-move="down" data-code="${op.code}" aria-label="Ниже">↓</button>`:''}</div></div></div>`;
+ }).join(''):'<p class="muted">Работы не найдены. Проверь поиск или добавь операции в избранное.</p>';
+}
+$('jobsList').addEventListener('click',e=>{
+ const favBtn=e.target.closest('[data-fav]');
+ if(favBtn){captureJobQty();const code=favBtn.dataset.fav;if(favorites.includes(code))favorites=favorites.filter(x=>x!==code);else{favorites.push(code);if(!jobOrder.includes(code))jobOrder.push(code);}persistJobPrefs();renderJobs();return;}
+ const moveBtn=e.target.closest('[data-move]');
+ if(moveBtn){captureJobQty();const code=moveBtn.dataset.code;const ordered=favorites.filter(x=>jobOrder.includes(x));const pos=ordered.indexOf(code),next=moveBtn.dataset.move==='up'?pos-1:pos+1;if(next<0||next>=ordered.length)return;[ordered[pos],ordered[next]]=[ordered[next],ordered[pos]];jobOrder=[...ordered,...jobOrder.filter(x=>!ordered.includes(x))];persistJobPrefs();renderJobs();}
+});
+$('jobSearch').addEventListener('input',renderJobs);
+$('jobView').addEventListener('change',renderJobs);
+function addQtyRows(container,items,prefix,withNorm=false){
+ let previousGroup='';
+ $(container).innerHTML=items.map((it,i)=>{
+   const heading=it.group!==previousGroup?`<div class="workgroup">${it.group}</div>`:'';
+   previousGroup=it.group||previousGroup;
+   return `${heading}<div class="job"><div class="row" style="align-items:center"><div><div class="jobname">${it.name.replaceAll('<','&lt;')}</div><div class="jobmeta">${it.code?it.code+' · ':''}${withNorm?`город ${fmt(it.urban)} ч / сельский ${fmt(it.rural)} ч`:`${fmt(it.units)} усл. ед. за единицу`}</div></div><input class="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="0" id="${prefix}${i}"></div></div>`;
+ }).join('');
+}
+function readQuantities(items,prefix){return items.map((it,i)=>Math.max(0,Number(prefix==='op'?(jobQty[it.code]??$('op'+i)?.value):$(''+prefix+i)?.value)||0))}
+function calculate(form){
+ const urban=form.normType==='urban';let production=0;
+ DATA.ops.forEach((op,i)=>production+=(Number(form.ops[i])||0)*(urban?op.urban:op.rural));
+ let limitedRaw=DATA.limited.reduce((s,x,i)=>s+(Number(form.limited[i])||0)*x.units,0);
+ let limited=Math.min(8,limitedRaw);
+ let full=0;
+ let total=null,overtime=0,premium=0,loss=0;
+ if(form.status==='work'){
+   let base=production+full;
+   total=base>=form.shift?base:Math.min(base+limited,form.shift);
+   overtime=Math.max(0,total-form.shift);
+   premium=overtime*rate();
+   loss=Math.max(0,form.shift-total)*rate();
+ }
+ return {production,limited,limitedRaw,full,total,overtime,premium,loss,net:premium-loss};
+}
+function getForm(){
+ return {date:$('entryDate').value,normType:$('normType').value,shift:Number($('shiftHours').value)||8,ops:readQuantities(DATA.ops,'op'),limited:readQuantities(DATA.limited,'li'),full:[],status:$('dayStatus').value,note:$('note').value.trim()};
+}
+function preview(){
+ let f=getForm(),c=calculate(f);
+ const main=$('previewMoney');main.textContent=(c.net>0?'+':'')+rub(c.net);main.classList.toggle('red',c.net<0);main.classList.toggle('green',c.net>=0);
+ $('previewDetails').textContent=f.status==='work'?`${fmt(c.total||0)} ч учтено · ${fmt(c.overtime)} ч переработки · ставка ${fmt(rate())} ₽/ч`:'Для отпуска, больничного и выходного премия не начисляется';
+ $('previewGross').textContent=rub(c.premium);$('previewLoss').textContent=rub(c.loss);$('previewNet').textContent=(c.net>0?'+':'')+rub(c.net);
+}
+function resetEntry(){
+ $('entryDate').value=today();$('normType').value='urban';$('shiftHours').value=settings.defaultShift;
+ $('dayStatus').value='work';$('note').value='';
+ document.querySelectorAll('#entry input[type=number]').forEach(x=>x.value='');jobQty={};
+ preview();
+}
+function renderHome(){
+ let list=records.filter(r=>r.date>=activeRange.from&&r.date<=activeRange.to);
+ let total=list.reduce((s,r)=>s+(r.premium||0),0),loss=list.reduce((s,r)=>s+(r.loss||0),0),hours=list.reduce((s,r)=>s+(r.overtime||0),0),days=list.filter(r=>r.status==='work').length;
+ $('homeMoney').textContent=rub(total);$('homeLoss').textContent=rub(loss);$('homeNet').textContent=rub(total-loss);$('homeHours').textContent=fmt(hours)+' ч';$('homeDays').textContent=days;
+ $('homeRange').textContent=`${activeRange.from} — ${activeRange.to}`;
+}
+function setQuickPeriod(v){
+ let d=new Date(),from,to=today();
+ if(v==='day')from=to;
+ else if(v==='week'){let day=(d.getDay()+6)%7;let f=new Date(d);f.setDate(d.getDate()-day);from=dateKey(f)}
+ else if(v==='month')from=dateKey(new Date(d.getFullYear(),d.getMonth(),1));
+ else {from='0001-01-01';to='9999-12-31'}
+ activeRange={from,to};$('fromDate').value=from;$('toDate').value=to;renderHome();
+}
+function renderHistory(){
+ let list=[...records].sort((a,b)=>b.date.localeCompare(a.date));
+ $('historyList').innerHTML=list.length?list.map(r=>`<div class="record"><div class="toolbar"><strong>${r.date}</strong><span class="green"><b>+${rub(r.premium||0)}</b></span></div><div class="muted">${r.status==='work'?`${fmt(r.overtime)} ч переработки · ${fmt(r.total)} ч трудозатрат`:'Не рабочий день'} · ${r.normType==='urban'?'городской':'сельский'}</div><div class="muted">Убыток: ${rub(r.loss||0)} · Итог: ${rub((r.premium||0)-(r.loss||0))}</div>${r.note?`<div class="muted">${r.note}</div>`:''}<button class="secondary smallbtn" onclick="deleteRecord('${r.id}')">Удалить</button></div>`).join(''):'<p class="muted">Пока записей нет. Добавь первый рабочий день.</p>';
+}
+window.deleteRecord=id=>{if(confirm('Удалить эту запись?')){records=records.filter(x=>x.id!==id);saveRecords();renderHistory();renderHome()}};
+function saveRecords(){localStorage.setItem('mz_records',JSON.stringify(records))}
+function download(name,content,type){if(window.AndroidBridge&&typeof AndroidBridge.saveFile==='function'){AndroidBridge.saveFile(name,content,type);return}let a=document.createElement('a');let blob=new Blob([content],{type});a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function csvEscape(v){return '"'+String(v??'').replaceAll('"','""')+'"'}
+$('saveDay').onclick=()=>{
+ let f=getForm();if(!f.date){alert('Выбери дату');return}
+ let c=calculate(f);
+ let record={id:Date.now().toString(),date:f.date,normType:f.normType,shift:f.shift,status:f.status,note:f.note,production:c.production,limited:c.limited,full:c.full,total:c.total,overtime:c.overtime,premium:c.premium,loss:c.loss,net:c.net,ops:f.ops,limitedQty:f.limited,fullQty:f.full};
+ let existing=records.findIndex(x=>x.date===record.date);
+ if(existing>=0){if(!confirm('На эту дату уже есть запись. Заменить её?'))return;records[existing]=record}else records.push(record);
+ saveRecords();alert('День сохранён. Доход: '+rub(c.premium)+' · убыток: '+rub(c.loss)+' · итог: '+rub(c.net));resetEntry();renderHome();showScreen('home');
+};
+$('exportCsv').onclick=()=>{
+ let rows=[['Дата','Статус','Норматив','Трудозатраты, ч','Переработка, ч','Доход, ₽','Убыток, ₽','Итог, ₽','Примечание'],...records.map(r=>[r.date,r.status,r.normType,r.total??'',r.overtime,r.premium,r.loss||0,(r.premium||0)-(r.loss||0),r.note])];
+ download('мой-заработок.csv','\ufeff'+rows.map(row=>row.map(csvEscape).join(';')).join('\n'),'text/csv;charset=utf-8');
+};
+$('backupJson').onclick=()=>download('backup-moi-zarabotok.json',JSON.stringify({settings,records},null,2),'application/json');
+$('quickPeriod').onchange=e=>setQuickPeriod(e.target.value);
+$('applyRange').onclick=()=>{activeRange={from:$('fromDate').value||'0001-01-01',to:$('toDate').value||'9999-12-31'};renderHome()};
+function renderSettings(){
+ $('salary').value=settings.salary;$('monthlyHours').value=settings.monthlyHours;$('multiplier').value=settings.premiumMultiplier;$('defaultShift').value=settings.defaultShift||8;$('rateDisplay').textContent=fmt(rate())+' ₽/ч';
+}
+$('saveSettings').onclick=()=>{
+ settings={salary:Number($('salary').value)||0,monthlyHours:Number($('monthlyHours').value)||164.33,premiumMultiplier:Number($('multiplier').value)||1,defaultShift:Number($('defaultShift').value)||8};
+ localStorage.setItem('mz_settings',JSON.stringify(settings));$('shiftHours').value=settings.defaultShift;renderSettings();preview();renderHome();alert('Настройки сохранены');
+};
+['normType','shiftHours','dayStatus'].forEach(id=>$(id).addEventListener('change',preview));
+document.addEventListener('input',e=>{if(e.target.matches('input[type=number]')&&e.target.closest('#entry')){if(e.target.id.startsWith('op')){const i=Number(e.target.id.slice(2));if(DATA.ops[i])jobQty[DATA.ops[i].code]=e.target.value;}preview();}});
+renderJobs();addQtyRows('limitedList',DATA.limited,'li');
+renderSettings();resetEntry();setQuickPeriod('month');
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
